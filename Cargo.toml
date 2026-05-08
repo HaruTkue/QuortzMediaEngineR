@@ -1,0 +1,18 @@
+[package]
+name = "quortz_media_engine"
+version = "0.0.1"
+edition = '2024'
+authors = ["Ooba Haruki <harutkues@gmail.com>"]
+license = ""
+readme = "README.md"
+
+[workspace]
+members = [
+    "core/render",
+    "core/objects",
+    "core/file_system",
+    "core/physical",
+    "core/network",
+    "editor/ui"
+]
+resolver ="2"

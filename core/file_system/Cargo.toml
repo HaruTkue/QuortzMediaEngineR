@@ -1,0 +1,6 @@
+[package]
+name = "quortz_media_engine_file_system"
+version = "0.0.1"
+edition = "2024"
+
+[dependencies]

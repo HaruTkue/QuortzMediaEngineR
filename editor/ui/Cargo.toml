@@ -1,0 +1,4 @@
+[package]
+name = "quortz_media_engine_editor_ui"
+version = "0.0.1"
+edition = "2024"

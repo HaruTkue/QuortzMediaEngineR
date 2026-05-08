@@ -1,0 +1,11 @@
+{
+    "rust-analyzer.linkedProjects": [
+        "Cargo.toml",
+        "core/objects/Cargo.toml",
+        "core/render/Cargo.toml",
+
+    ],
+    "extensions":[
+        "rust-lang.rust-analyzer",
+    ]
+}
