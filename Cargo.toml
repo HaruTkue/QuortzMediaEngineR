@@ -13,6 +13,6 @@ members = [
     "core/file_system",
     "core/physical",
     "core/network",
-    "editor/ui"
+    "editor/ui",
 ]
 resolver ="2"

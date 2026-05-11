@@ -1,0 +1,10 @@
+[package]
+name = "quartz_media_engine_execution"
+version = "0.0.1"
+edition = "2024"
+
+[dependencies]
+ui = {path = "../ui"}
+tauri = {version ="2.11.1" , features = "[api-all]"}
+[build-dependencies]
+tauri-build = 1
