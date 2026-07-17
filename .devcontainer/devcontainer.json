@@ -3,15 +3,23 @@
   "image": "mcr.microsoft.com/devcontainers/rust:latest",
   "customizations": {
     "vscode": {
+      // エディタの挙動をチームやCodespaces環境で統一する設定
+      "settings": {
+        "editor.formatOnSave": true,  
+        "forwardPorts": [8080] , 
+        // 保存時に自動でコードを整形
+        "rust-analyzer.check.command": "clippy"       // 保存時にClippy（強力なコード診断）を走らせる
+      },
+      // 厳選した拡張機能リスト
       "extensions": [
-        "vadimcn.vscode-lldb",
-        "fill-labs.dependi",
-        "tamasfe.even-better-toml",
-        "Swellaby.vscode-rust-test-adapter",
-        "JScearcy.rust-doc-viewer",
-        "rust-lang.rust-analyzer"
+        "rust-lang.rust-analyzer",    // 必須：コード補完・型表示
+        "vadimcn.vscode-lldb",        // 必須：デバッガ
+        "tamasfe.even-better-toml",   // TOMLファイルの構文強調
+        "fill-labs.dependi",          // 依存関係（ライブラリ）のバージョン監視・更新
+        "JScearcy.rust-doc-viewer"    // エディタ内でのRustドキュメント閲覧
       ]
     }
-  }
+  },
+  // コンテナ起動時に、フォーマッタとClippyが確実に使える状態にする
+  "postCreateCommand": "rustup component add rustfmt clippy"
 }
-
