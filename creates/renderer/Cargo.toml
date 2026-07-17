@@ -1,1 +1,20 @@
 #レンダリング機能(Render)
+[package]
+name = "rs_qme_renderer"
+version = "0.0.1-alpha"
+edition = "2024"
+[dependencies]
+wgpu = "30.0.0"
+winit = "0.30"
+log = "0.4"
+cfg-if = "1.0"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+web-sys = { version = "0.3", features = [
+    "Document",
+    "Window",
+    "Element",
+    "HtmlCanvasElement",
+    "Node",
+] }
