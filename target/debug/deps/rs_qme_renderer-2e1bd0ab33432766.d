@@ -1,9 +1,10 @@
-/workspaces/QuortzMediaEngineR/target/debug/deps/rs_qme_renderer-2e1bd0ab33432766.d: creates/renderer/src/lib.rs creates/renderer/src/webgpu.rs Cargo.toml
+/workspaces/QuortzMediaEngineR/target/debug/deps/rs_qme_renderer-2e1bd0ab33432766.d: creates/renderer/src/lib.rs creates/renderer/src/webgpu.rs creates/renderer/src/webgpu/window.rs Cargo.toml
 
-/workspaces/QuortzMediaEngineR/target/debug/deps/librs_qme_renderer-2e1bd0ab33432766.rmeta: creates/renderer/src/lib.rs creates/renderer/src/webgpu.rs Cargo.toml
+/workspaces/QuortzMediaEngineR/target/debug/deps/librs_qme_renderer-2e1bd0ab33432766.rmeta: creates/renderer/src/lib.rs creates/renderer/src/webgpu.rs creates/renderer/src/webgpu/window.rs Cargo.toml
 
 creates/renderer/src/lib.rs:
 creates/renderer/src/webgpu.rs:
+creates/renderer/src/webgpu/window.rs:
 Cargo.toml:
 
 # env-dep:CLIPPY_ARGS=
