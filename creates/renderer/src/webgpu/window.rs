@@ -1,6 +1,6 @@
 use std::sync::Arc;
 use wgpu::SurfaceTexture;
-
+use wgpu::include_wgsl;
 use winit::window::Window;
 
 pub struct RenderEngine {
