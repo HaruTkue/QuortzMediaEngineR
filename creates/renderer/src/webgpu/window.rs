@@ -4,58 +4,150 @@ use wgpu::include_wgsl;
 use winit::window::Window;
 
 use super::camera::CameraUniform;
-
+use super::light::LightUniform;
 //buffer set
 use super::pipeline::{self, Vertex};
 use wgpu::util::DeviceExt;
 
 //test buffer
 // window.rs
+// 立方体データ（法線付き）
 const VERTICES: &[Vertex] = &[
-    // 前面 (z = 0.5)
+    // 前面 (normal: [0, 0, 1])
     Vertex {
         position: [-0.5, -0.5, 0.5],
         color: [1.0, 0.0, 0.0],
-    }, // 0: 赤
+        normal: [0.0, 0.0, 1.0],
+    },
+    Vertex {
+        position: [0.5, -0.5, 0.5],
+        color: [1.0, 0.0, 0.0],
+        normal: [0.0, 0.0, 1.0],
+    },
+    Vertex {
+        position: [0.5, 0.5, 0.5],
+        color: [1.0, 0.0, 0.0],
+        normal: [0.0, 0.0, 1.0],
+    },
+    Vertex {
+        position: [-0.5, 0.5, 0.5],
+        color: [1.0, 0.0, 0.0],
+        normal: [0.0, 0.0, 1.0],
+    },
+    // 右面 (normal: [1, 0, 0])
     Vertex {
         position: [0.5, -0.5, 0.5],
         color: [0.0, 1.0, 0.0],
-    }, // 1: 緑
+        normal: [1.0, 0.0, 0.0],
+    },
+    Vertex {
+        position: [0.5, -0.5, -0.5],
+        color: [0.0, 1.0, 0.0],
+        normal: [1.0, 0.0, 0.0],
+    },
+    Vertex {
+        position: [0.5, 0.5, -0.5],
+        color: [0.0, 1.0, 0.0],
+        normal: [1.0, 0.0, 0.0],
+    },
     Vertex {
         position: [0.5, 0.5, 0.5],
+        color: [0.0, 1.0, 0.0],
+        normal: [1.0, 0.0, 0.0],
+    },
+    // 背面 (normal: [0, 0, -1])
+    Vertex {
+        position: [0.5, -0.5, -0.5],
         color: [0.0, 0.0, 1.0],
-    }, // 2: 青
+        normal: [0.0, 0.0, -1.0],
+    },
+    Vertex {
+        position: [-0.5, -0.5, -0.5],
+        color: [0.0, 0.0, 1.0],
+        normal: [0.0, 0.0, -1.0],
+    },
+    Vertex {
+        position: [-0.5, 0.5, -0.5],
+        color: [0.0, 0.0, 1.0],
+        normal: [0.0, 0.0, -1.0],
+    },
+    Vertex {
+        position: [0.5, 0.5, -0.5],
+        color: [0.0, 0.0, 1.0],
+        normal: [0.0, 0.0, -1.0],
+    },
+    // 左面 (normal: [-1, 0, 0])
+    Vertex {
+        position: [-0.5, -0.5, -0.5],
+        color: [1.0, 1.0, 0.0],
+        normal: [-1.0, 0.0, 0.0],
+    },
+    Vertex {
+        position: [-0.5, -0.5, 0.5],
+        color: [1.0, 1.0, 0.0],
+        normal: [-1.0, 0.0, 0.0],
+    },
     Vertex {
         position: [-0.5, 0.5, 0.5],
         color: [1.0, 1.0, 0.0],
-    }, // 3: 黄
-    // 背面 (z = -0.5)
+        normal: [-1.0, 0.0, 0.0],
+    },
+    Vertex {
+        position: [-0.5, 0.5, -0.5],
+        color: [1.0, 1.0, 0.0],
+        normal: [-1.0, 0.0, 0.0],
+    },
+    // 上面 (normal: [0, 1, 0])
+    Vertex {
+        position: [-0.5, 0.5, 0.5],
+        color: [1.0, 0.0, 1.0],
+        normal: [0.0, 1.0, 0.0],
+    },
+    Vertex {
+        position: [0.5, 0.5, 0.5],
+        color: [1.0, 0.0, 1.0],
+        normal: [0.0, 1.0, 0.0],
+    },
+    Vertex {
+        position: [0.5, 0.5, -0.5],
+        color: [1.0, 0.0, 1.0],
+        normal: [0.0, 1.0, 0.0],
+    },
+    Vertex {
+        position: [-0.5, 0.5, -0.5],
+        color: [1.0, 0.0, 1.0],
+        normal: [0.0, 1.0, 0.0],
+    },
+    // 下面 (normal: [0, -1, 0])
     Vertex {
         position: [-0.5, -0.5, -0.5],
-        color: [1.0, 0.0, 1.0],
-    }, // 4: マゼンタ
+        color: [0.0, 1.0, 1.0],
+        normal: [0.0, -1.0, 0.0],
+    },
     Vertex {
         position: [0.5, -0.5, -0.5],
         color: [0.0, 1.0, 1.0],
-    }, // 5: シアン
+        normal: [0.0, -1.0, 0.0],
+    },
     Vertex {
-        position: [0.5, 0.5, -0.5],
-        color: [1.0, 1.0, 1.0],
-    }, // 6: 白
+        position: [0.5, -0.5, 0.5],
+        color: [0.0, 1.0, 1.0],
+        normal: [0.0, -1.0, 0.0],
+    },
     Vertex {
-        position: [-0.5, 0.5, -0.5],
-        color: [0.2, 0.2, 0.2],
-    }, // 7: グレー
+        position: [-0.5, -0.5, 0.5],
+        color: [0.0, 1.0, 1.0],
+        normal: [0.0, -1.0, 0.0],
+    },
 ];
 
 const INDICES: &[u16] = &[
-    // 前面 (反時計回り)
-    0, 1, 2, 2, 3, 0, // 右面
-    1, 5, 6, 6, 2, 1, // 背面
-    5, 4, 7, 7, 6, 5, // 左面
-    4, 0, 3, 3, 7, 4, // 上面
-    3, 2, 6, 6, 7, 3, // 下面
-    4, 5, 1, 1, 0, 4,
+    0, 1, 2, 2, 3, 0, // 前
+    4, 5, 6, 6, 7, 4, // 右
+    8, 9, 10, 10, 11, 8, // 背
+    12, 13, 14, 14, 15, 12, // 左
+    16, 17, 18, 18, 19, 16, // 上
+    20, 21, 22, 22, 23, 20, // 下
 ];
 
 pub struct RenderEngine {
@@ -220,6 +312,14 @@ impl RenderEngine {
         });
         let num_indices = INDICES.len() as u32;
 
+        //Light
+        let light_uniform = LightUniform{
+            position: [2.0 , 2.0, 2.0],
+            _padding: 0,
+            color: [1.0 , 1.0 , 1.0],
+            _padding2: 0,
+        };
+        let light_buffer = device.create_buffer_init(&wgpu::util::)
         Self {
             window,
             surface,
