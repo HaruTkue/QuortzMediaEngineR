@@ -3,6 +3,18 @@ use wgpu::SurfaceTexture;
 use wgpu::include_wgsl;
 use winit::window::Window;
 
+//buffer set
+use wgpu::util::DeviceExt;
+use super::pipeline::{self, Vertex};
+
+//test buffer
+const VERTICES: &[Vertex] = &[
+    Vertex { position: [ 0.0,  0.5, 0.0], color: [1.0, 0.0, 0.0] }, // 上（赤）
+    Vertex { position: [-0.5, -0.5, 0.0], color: [0.0, 1.0, 0.0] }, // 左下（緑）
+    Vertex { position: [ 0.5, -0.5, 0.0], color: [0.0, 0.0, 1.0] }, // 右下（青）
+];
+
+
 pub struct RenderEngine {
     #[allow(dead_code)]
     window: Arc<Window>,
@@ -11,6 +23,10 @@ pub struct RenderEngine {
     queue: wgpu::Queue,
     config: wgpu::SurfaceConfiguration,
     pub size: winit::dpi::PhysicalSize<u32>,
+
+    render_pipeline: wgpu::RenderPipeline,
+    vertex_buffer: wgpu::Buffer,
+    num_vertices: u32,
 }
 
 impl RenderEngine {
@@ -90,6 +106,15 @@ impl RenderEngine {
         };
         surface.configure(&device, &config);
 
+        //pipeline
+        let render_pipeline = pipeline::create_render_pipeline(&device, config.format, &[]);
+        let vertex_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor{
+            label: Some("Vertex Buffer"),
+            contents: bytemuck::cast_slice(VERTICES),
+            usage: wgpu::BufferUsages::VERTEX,
+            
+        });
+        let num_vertices = VERTICES.len() as u32;
         Self {
             window,
             surface,
@@ -97,6 +122,9 @@ impl RenderEngine {
             queue,
             config,
             size,
+            render_pipeline,
+            vertex_buffer,
+            num_vertices,
         }
     }
     //widnowsize
@@ -136,7 +164,7 @@ impl RenderEngine {
             });
 
         {
-            let _render_pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+            let mut render_pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                 label: Some("Render Pass"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view: &view,
@@ -157,6 +185,10 @@ impl RenderEngine {
                 timestamp_writes: None,
                 multiview_mask: None,
             });
+
+            render_pass.set_pipeline(&self.render_pipeline);
+            render_pass.set_vertex_buffer(0, self.vertex_buffer.slice(..));
+            render_pass.draw(0..self.num_vertices, 0..1);
         }
 
         self.queue.submit(std::iter::once(encoder.finish()));
