@@ -31,8 +31,9 @@ impl Vertex {
                     shader_location: 2,
                     format: wgpu::VertexFormat::Float32x3,
                 },
+                // tex_coord 
                 wgpu::VertexAttribute {
-                    offset: 36 ,
+                    offset: std::mem::size_of::<[f32; 9]>() as wgpu::BufferAddress,
                     shader_location: 3,
                     format:  wgpu::VertexFormat::Float32x2
                 },

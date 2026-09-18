@@ -1,3 +1,4 @@
+use std::ptr::null;
 use std::sync::Arc;
 use wgpu::SurfaceTexture;
 use wgpu::include_wgsl;
@@ -5,149 +6,171 @@ use winit::window::Window;
 
 use super::camera::CameraUniform;
 use super::light::LightUniform;
+use super::texture::Texture;
+
 //buffer set
 use super::pipeline::{self, Vertex};
 use wgpu::util::DeviceExt;
 
 //test buffer
 // window.rs
-// 立方体データ（法線付き）
+// 立方体データ（法線付き）// 立方体データ（位置、色、法線、UV座標）
 const VERTICES: &[Vertex] = &[
     // 前面 (normal: [0, 0, 1])
     Vertex {
         position: [-0.5, -0.5, 0.5],
-        color: [1.0, 0.0, 0.0],
+        color: [1.0, 1.0, 1.0],
         normal: [0.0, 0.0, 1.0],
+        tex_coords: [0.0, 1.0],
     },
     Vertex {
         position: [0.5, -0.5, 0.5],
-        color: [1.0, 0.0, 0.0],
+        color: [1.0, 1.0, 1.0],
         normal: [0.0, 0.0, 1.0],
+        tex_coords: [1.0, 1.0],
     },
     Vertex {
         position: [0.5, 0.5, 0.5],
-        color: [1.0, 0.0, 0.0],
+        color: [1.0, 1.0, 1.0],
         normal: [0.0, 0.0, 1.0],
+        tex_coords: [1.0, 0.0],
     },
     Vertex {
         position: [-0.5, 0.5, 0.5],
-        color: [1.0, 0.0, 0.0],
+        color: [1.0, 1.0, 1.0],
         normal: [0.0, 0.0, 1.0],
+        tex_coords: [0.0, 0.0],
     },
     // 右面 (normal: [1, 0, 0])
     Vertex {
         position: [0.5, -0.5, 0.5],
-        color: [0.0, 1.0, 0.0],
+        color: [1.0, 1.0, 1.0],
         normal: [1.0, 0.0, 0.0],
+        tex_coords: [0.0, 1.0],
     },
     Vertex {
         position: [0.5, -0.5, -0.5],
-        color: [0.0, 1.0, 0.0],
+        color: [1.0, 1.0, 1.0],
         normal: [1.0, 0.0, 0.0],
+        tex_coords: [1.0, 1.0],
     },
     Vertex {
         position: [0.5, 0.5, -0.5],
-        color: [0.0, 1.0, 0.0],
+        color: [1.0, 1.0, 1.0],
         normal: [1.0, 0.0, 0.0],
+        tex_coords: [1.0, 0.0],
     },
     Vertex {
         position: [0.5, 0.5, 0.5],
-        color: [0.0, 1.0, 0.0],
+        color: [1.0, 1.0, 1.0],
         normal: [1.0, 0.0, 0.0],
+        tex_coords: [0.0, 0.0],
     },
     // 背面 (normal: [0, 0, -1])
     Vertex {
         position: [0.5, -0.5, -0.5],
-        color: [0.0, 0.0, 1.0],
+        color: [1.0, 1.0, 1.0],
         normal: [0.0, 0.0, -1.0],
+        tex_coords: [0.0, 1.0],
     },
     Vertex {
         position: [-0.5, -0.5, -0.5],
-        color: [0.0, 0.0, 1.0],
+        color: [1.0, 1.0, 1.0],
         normal: [0.0, 0.0, -1.0],
+        tex_coords: [1.0, 1.0],
     },
     Vertex {
         position: [-0.5, 0.5, -0.5],
-        color: [0.0, 0.0, 1.0],
+        color: [1.0, 1.0, 1.0],
         normal: [0.0, 0.0, -1.0],
+        tex_coords: [1.0, 0.0],
     },
     Vertex {
         position: [0.5, 0.5, -0.5],
-        color: [0.0, 0.0, 1.0],
+        color: [1.0, 1.0, 1.0],
         normal: [0.0, 0.0, -1.0],
+        tex_coords: [0.0, 0.0],
     },
     // 左面 (normal: [-1, 0, 0])
     Vertex {
         position: [-0.5, -0.5, -0.5],
-        color: [1.0, 1.0, 0.0],
+        color: [1.0, 1.0, 1.0],
         normal: [-1.0, 0.0, 0.0],
+        tex_coords: [0.0, 1.0],
     },
     Vertex {
         position: [-0.5, -0.5, 0.5],
-        color: [1.0, 1.0, 0.0],
+        color: [1.0, 1.0, 1.0],
         normal: [-1.0, 0.0, 0.0],
+        tex_coords: [1.0, 1.0],
     },
     Vertex {
         position: [-0.5, 0.5, 0.5],
-        color: [1.0, 1.0, 0.0],
+        color: [1.0, 1.0, 1.0],
         normal: [-1.0, 0.0, 0.0],
+        tex_coords: [1.0, 0.0],
     },
     Vertex {
         position: [-0.5, 0.5, -0.5],
-        color: [1.0, 1.0, 0.0],
+        color: [1.0, 1.0, 1.0],
         normal: [-1.0, 0.0, 0.0],
+        tex_coords: [0.0, 0.0],
     },
     // 上面 (normal: [0, 1, 0])
     Vertex {
         position: [-0.5, 0.5, 0.5],
-        color: [1.0, 0.0, 1.0],
+        color: [1.0, 1.0, 1.0],
         normal: [0.0, 1.0, 0.0],
+        tex_coords: [0.0, 1.0],
     },
     Vertex {
         position: [0.5, 0.5, 0.5],
-        color: [1.0, 0.0, 1.0],
+        color: [1.0, 1.0, 1.0],
         normal: [0.0, 1.0, 0.0],
+        tex_coords: [1.0, 1.0],
     },
     Vertex {
         position: [0.5, 0.5, -0.5],
-        color: [1.0, 0.0, 1.0],
+        color: [1.0, 1.0, 1.0],
         normal: [0.0, 1.0, 0.0],
+        tex_coords: [1.0, 0.0],
     },
     Vertex {
         position: [-0.5, 0.5, -0.5],
-        color: [1.0, 0.0, 1.0],
+        color: [1.0, 1.0, 1.0],
         normal: [0.0, 1.0, 0.0],
+        tex_coords: [0.0, 0.0],
     },
     // 下面 (normal: [0, -1, 0])
     Vertex {
         position: [-0.5, -0.5, -0.5],
-        color: [0.0, 1.0, 1.0],
+        color: [1.0, 1.0, 1.0],
         normal: [0.0, -1.0, 0.0],
+        tex_coords: [0.0, 1.0],
     },
     Vertex {
         position: [0.5, -0.5, -0.5],
-        color: [0.0, 1.0, 1.0],
+        color: [1.0, 1.0, 1.0],
         normal: [0.0, -1.0, 0.0],
+        tex_coords: [1.0, 1.0],
     },
     Vertex {
         position: [0.5, -0.5, 0.5],
-        color: [0.0, 1.0, 1.0],
+        color: [1.0, 1.0, 1.0],
         normal: [0.0, -1.0, 0.0],
+        tex_coords: [1.0, 0.0],
     },
     Vertex {
         position: [-0.5, -0.5, 0.5],
-        color: [0.0, 1.0, 1.0],
+        color: [1.0, 1.0, 1.0],
         normal: [0.0, -1.0, 0.0],
+        tex_coords: [0.0, 0.0],
     },
 ];
 
 const INDICES: &[u16] = &[
-    0, 1, 2, 2, 3, 0, // 前
-    4, 5, 6, 6, 7, 4, // 右
-    8, 9, 10, 10, 11, 8, // 背
-    12, 13, 14, 14, 15, 12, // 左
-    16, 17, 18, 18, 19, 16, // 上
-    20, 21, 22, 22, 23, 20, // 下
+    0, 1, 2, 2, 3, 0, 4, 5, 6, 6, 7, 4, 8, 9, 10, 10, 11, 8, 12, 13, 14, 14, 15, 12, 16, 17, 18,
+    18, 19, 16, 20, 21, 22, 22, 23, 20,
 ];
 
 pub struct RenderEngine {
@@ -171,6 +194,7 @@ pub struct RenderEngine {
     depth_texture_view: wgpu::TextureView,
     light_uniform: LightUniform,
     light_bind_group: wgpu::BindGroup,
+    diffuse_bind_group: wgpu::BindGroup,
 }
 
 impl RenderEngine {
@@ -343,7 +367,41 @@ impl RenderEngine {
                 resource: light_buffer.as_entire_binding(),
             }],
         });
+        //texture
 
+        let texture_bind_group_layout =
+            device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+                label: Some("Texture Bind Group Layout"),
+                entries: &[wgpu::BindGroupLayoutEntry {
+                    binding: 0,
+                    visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Texture {
+                        multisampled: false,
+                        view_dimension: wgpu::TextureViewDimension::D2,
+                        sample_type: wgpu::TextureSampleType::Float { filterable: true },
+                    },
+                    count: None,
+                }],
+            });
+
+        //load texture
+        //よみこり処理は include_bytes!(pass)
+        let diffuse_bytes = include_bytes!("camera.rs");
+        let diffuse_texture = Texture::from_bytes(&device, &queue, diffuse_bytes, "test").unwrap();
+        let diffuse_bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("Diffuse Bind Group"),
+            layout: &texture_bind_group_layout,
+            entries: &[
+                wgpu::BindGroupEntry {
+                    binding: 0,
+                    resource: wgpu::BindingResource::TextureView(&diffuse_texture.view),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 1,
+                    resource: wgpu::BindingResource::Sampler(&diffuse_texture.sampler),
+                },
+            ],
+        });
         //pipeline <-- Layout
         //depth
         let render_pipeline = pipeline::create_render_pipeline(
@@ -352,6 +410,7 @@ impl RenderEngine {
             &[
                 Some(&camera_bind_group_layout),
                 Some(&light_bind_group_layout),
+                Some(&texture_bind_group_layout),
             ],
         );
         Self {
@@ -372,6 +431,7 @@ impl RenderEngine {
             depth_texture_view,
             light_bind_group,
             light_uniform,
+            diffuse_bind_group,
         }
     }
     //widnowsize
