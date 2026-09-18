@@ -169,6 +169,8 @@ pub struct RenderEngine {
     camera_buffer: wgpu::Buffer,
     camera_bind_group: wgpu::BindGroup,
     depth_texture_view: wgpu::TextureView,
+    light_uniform: LightUniform,
+    light_bind_group: wgpu::BindGroup,
 }
 
 impl RenderEngine {
@@ -290,12 +292,6 @@ impl RenderEngine {
             }],
         });
 
-        //depth
-        let render_pipeline = pipeline::create_render_pipeline(
-            &device,
-            config.format,
-            &[Some(&camera_bind_group_layout)],
-        );
         let depth_texture_view = Self::create_depth_texture(&device, &config);
 
         //vertex
@@ -313,13 +309,51 @@ impl RenderEngine {
         let num_indices = INDICES.len() as u32;
 
         //Light
-        let light_uniform = LightUniform{
-            position: [2.0 , 2.0, 2.0],
+        let light_uniform = LightUniform {
+            position: [2.0, 2.0, 2.0],
             _padding: 0,
-            color: [1.0 , 1.0 , 1.0],
+            color: [1.0, 1.0, 1.0],
             _padding2: 0,
         };
-        let light_buffer = device.create_buffer_init(&wgpu::util::)
+        let light_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("Light Buffer"),
+            contents: bytemuck::bytes_of(&light_uniform),
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        });
+        let light_bind_group_layout =
+            device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+                label: Some("Light Bind Group Layout"),
+                entries: &[wgpu::BindGroupLayoutEntry {
+                    binding: 0,
+                    visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false,
+                        min_binding_size: None,
+                    },
+                    count: None,
+                }],
+            });
+
+        let light_bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("Light Bind Group"),
+            layout: &light_bind_group_layout,
+            entries: &[wgpu::BindGroupEntry {
+                binding: 0,
+                resource: light_buffer.as_entire_binding(),
+            }],
+        });
+
+        //pipeline <-- Layout
+        //depth
+        let render_pipeline = pipeline::create_render_pipeline(
+            &device,
+            config.format,
+            &[
+                Some(&camera_bind_group_layout),
+                Some(&light_bind_group_layout),
+            ],
+        );
         Self {
             window,
             surface,
@@ -336,6 +370,8 @@ impl RenderEngine {
             camera_buffer,
             camera_bind_group,
             depth_texture_view,
+            light_bind_group,
+            light_uniform,
         }
     }
     //widnowsize
@@ -421,6 +457,7 @@ impl RenderEngine {
 
             render_pass.set_pipeline(&self.render_pipeline);
             render_pass.set_bind_group(0, &self.camera_bind_group, &[]);
+            render_pass.set_bind_group(1, &self.light_bind_group, &[]);
             render_pass.set_vertex_buffer(0, self.vertex_buffer.slice(..));
 
             render_pass.set_index_buffer(self.index_buffer.slice(..), wgpu::IndexFormat::Uint16);
