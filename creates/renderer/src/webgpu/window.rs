@@ -195,6 +195,8 @@ pub struct RenderEngine {
     light_uniform: LightUniform,
     light_bind_group: wgpu::BindGroup,
     diffuse_bind_group: wgpu::BindGroup,
+    pub models: Vec<Model>,
+    pub texture_bind_group_layout: wgpu::BindGroupLayout,
 }
 
 impl RenderEngine {
@@ -386,23 +388,13 @@ impl RenderEngine {
                     wgpu::BindGroupLayoutEntry {
                         binding: 1,
                         visibility: wgpu::ShaderStages::FRAGMENT,
-                        ty: wgpu::BindingType::Texture {
-                            multisampled: false,
-                            view_dimension: wgpu::TextureViewDimension::D2,
-                            sample_type: wgpu::TextureSampleType::Float { filterable: true },
-                        },
-                        count: None,
-                    },
-                    wgpu::BindGroupLayoutEntry {
-                        binding: 1,
-                        visibility: wgpu::ShaderStages::FRAGMENT,
                         ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering),
                         count: None,
                     },
                 ],
             });
-        //放置
-        //let models = Vec::new();
+        //models
+        let models = Vec::new();
 
         //load texture
         //よみこり処理は include_bytes!(pass)
@@ -452,8 +444,11 @@ impl RenderEngine {
             light_bind_group,
             light_uniform,
             diffuse_bind_group,
+            models,
+            texture_bind_group_layout,
         }
     }
+
     //widnowsize
     pub fn w_resize(&mut self, new_size: winit::dpi::PhysicalSize<u32>) {
         if new_size.width > 0 && new_size.height > 0 {
@@ -488,6 +483,20 @@ impl RenderEngine {
         };
         let texture = device.create_texture(&desc);
         texture.create_view(&wgpu::TextureViewDescriptor::default())
+    }
+
+    //LOADER 4
+    pub async fn add_model(&mut self, file_path: &str) -> Result<(), Box<dyn std::error::Error>> {
+        let model = Model::load_obj(
+            file_path,
+            &self.device,
+            &self.queue,
+            &self.texture_bind_group_layout,
+        )
+        .await?;
+
+        self.models.push(model);
+        Ok(())
     }
     pub fn render(&mut self) -> Result<(), String> {
         let output = match self.surface.get_current_texture() {
@@ -529,13 +538,28 @@ impl RenderEngine {
                         store: wgpu::StoreOp::Store,
                     },
                 })],
-                depth_stencil_attachment: None,
+                depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
+                    view: &self.depth_texture_view,
+                    depth_ops: Some(wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(1.0),
+                        store: wgpu::StoreOp::Store,
+                    }),
+                    stencil_ops: None,
+                }),
                 occlusion_query_set: None,
                 timestamp_writes: None,
                 multiview_mask: None,
             });
 
             render_pass.set_pipeline(&self.render_pipeline);
+            for model in &self.models {
+                render_pass.draw_model_instanced(
+                    model,
+                    0..1,
+                    &self.camera_bind_group,
+                    &self.light_bind_group,
+                );
+            }
             render_pass.set_bind_group(0, &self.camera_bind_group, &[]);
             render_pass.set_bind_group(1, &self.light_bind_group, &[]);
             render_pass.set_vertex_buffer(0, self.vertex_buffer.slice(..));
