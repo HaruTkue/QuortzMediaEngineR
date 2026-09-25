@@ -11,7 +11,7 @@ cfg-if = "1.0"
 bytemuck = { version = "1.14", feature = ["derive"] }
 glam = "0.33.6"
 image = "0.25"
-tobj = {version = "4.0.5" , features = ["async"]}
+tobj = { version = "4.0.5", features = ["tokio"] }
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "0.2"
 web-sys = { version = "0.3", features = [
