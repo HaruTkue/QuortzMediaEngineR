@@ -1,0 +1,1 @@
+for<'a> fn(_, &'a tobj::LoadOptions, _) -> impl std::future::Future<Output = std::result::Result<(std::vec::Vec<tobj::Model>, std::result::Result<std::vec::Vec<tobj::Material>, tobj::LoadError>), tobj::LoadError>> {tobj::tokio::load_obj_buf::<_, _, _>}

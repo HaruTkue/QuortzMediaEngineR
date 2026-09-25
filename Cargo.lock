@@ -2057,6 +2057,7 @@ dependencies = [
  "image",
  "log",
  "tobj",
+ "tokio",
  "wasm-bindgen",
  "web-sys",
  "wgpu",

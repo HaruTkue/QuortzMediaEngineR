@@ -1,0 +1,20 @@
+error[E0425]: cannot find type `AtomicU128` in module `core::sync::atomic`
+    --> <anon>:1:38
+     |
+   1 | pub type Probe = core::sync::atomic::AtomicU128;
+     |                                      ^^^^^^^^^^
+     |
+    ::: /usr/local/rustup/toolchains/1.98.0-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/sync/atomic.rs:2578:9
+     |
+2578 |         pub type $atomic_type = Atomic<$int_type>;
+     |         ------------------------------------------ similarly named type alias `AtomicU16` defined here
+     |
+help: a type alias with a similar name exists
+     |
+   1 - pub type Probe = core::sync::atomic::AtomicU128;
+   1 + pub type Probe = core::sync::atomic::AtomicU16;
+     |
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0425`.
