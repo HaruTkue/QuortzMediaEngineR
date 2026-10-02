@@ -1,9 +1,7 @@
-use crate::webgpu::light::LightUniform;
-
 use super::pipeline::Vertex;
 use super::texture::Texture;
 use std::ops::Range;
-use wgpu::naga::BuiltIn::Vertices;
+use std::path::Path;
 use wgpu::util::DeviceExt;
 
 pub struct Material {
@@ -31,14 +29,98 @@ impl Model {
         queue: &wgpu::Queue,
         layout: &wgpu::BindGroupLayout,
     ) -> Result<Self, Box<dyn std::error::Error>> {
+        //OBJ
+        let obj_path = Path::new(file_name);
+        let containing_folder = obj_path.parent().unwrap_or_else(|| Path::new(""));
+        //Obj load
         let obj_bytes = tokio::fs::read(file_name).await?;
         let mut reader = std::io::Cursor::new(obj_bytes);
-        let (models, _materials) =
+        //tobj mtl get
+        let (models, obj_materials) =
             tobj::tokio::load_obj_buf(&mut reader, &tobj::GPU_LOAD_OPTIONS, |_p| async move {
-                Err(tobj::LoadError::OpenFileFailed)
+                let mtl_path = containing_folder.join(_p);
+                let mat_bytes = tokio::fs::read(&mtl_path)
+                    .await
+                    .map_err(|_| tobj::LoadError::OpenFileFailed)?;
+                tobj::load_mtl_buf(&mut std::io::Cursor::new(mat_bytes))
+                //Err(tobj::LoadError::OpenFileFailed)
             })
             .await?;
 
+        //material 1koutiku
+        let mut materials = Vec::new();
+        let obj_materials = obj_materials?;
+
+        //default
+        let dummy_img = image::DynamicImage::ImageRgba8(image::RgbaImage::from_pixel(
+            1,
+            1,
+            image::Rgba([255, 255, 255, 255]),
+        ));
+        let default_texture =
+            Texture::from_image(device, queue, &dummy_img, Some("Default texture"));
+        if obj_materials.is_empty() {
+            //mtl nothing or null
+            let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+                layout,
+                entries: &[
+                    wgpu::BindGroupEntry {
+                        binding: 0,
+                        resource: wgpu::BindingResource::TextureView(&default_texture.view),
+                    },
+                    wgpu::BindGroupEntry {
+                        binding: 1,
+                        resource: wgpu::BindingResource::Sampler(&default_texture.sampler),
+                    },
+                ],
+                label: Some("Default Material Bind Group"),
+            });
+            materials.push(Material {
+                name: "default".to_string(),
+                bind_group,
+            });
+        } else {
+            for m in obj_materials {
+                //texture path
+                let texture = if let Some(ref diffuse_texture_path) = m.diffuse_texture {
+                    if !diffuse_texture_path.is_empty() {
+                        let texture_path = containing_folder.join(diffuse_texture_path);
+                        let img_bytes = tokio::fs::read(&texture_path).await;
+
+                        match img_bytes {
+                            Ok(bytes) => Texture::from_bytes(device, queue, &bytes, &m.name)
+                                .unwrap_or_else(|_| {
+                                    Texture::from_image(device, queue, &dummy_img, Some(&m.name))
+                                }),
+                            Err(_) => Texture::from_image(device, queue, &dummy_img, Some(&m.name)),
+                        }
+                    } else {
+                        Texture::from_image(device, queue, &dummy_img, Some(&m.name))
+                    }
+                } else {
+                    Texture::from_image(device, queue, &dummy_img, Some(&m.name))
+                };
+                let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+                    layout,
+                    entries: &[
+                        wgpu::BindGroupEntry {
+                            binding: 0,
+                            resource: wgpu::BindingResource::TextureView(&texture.view),
+                        },
+                        wgpu::BindGroupEntry {
+                            binding: 1,
+                            resource: wgpu::BindingResource::Sampler(&texture.sampler),
+                        },
+                    ],
+                    label: Some(&format!("material bind group:{}", m.name)),
+                });
+
+                materials.push(Material {
+                    name: m.name,
+                    bind_group,
+                });
+            }
+        }
         //mesh生成
         let mut meshes = Vec::new();
         for m in models {
@@ -96,7 +178,7 @@ impl Model {
             entries: &[
                 wgpu::BindGroupEntry {
                     binding: 0,
-                    resource: wgpu::BindingResource::TextureView((&default_texture.view)),
+                    resource: wgpu::BindingResource::TextureView(&default_texture.view),
                 },
                 wgpu::BindGroupEntry {
                     binding: 1,

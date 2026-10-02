@@ -456,6 +456,7 @@ impl RenderEngine {
             self.config.width = new_size.width;
             self.config.height = new_size.height;
             self.surface.configure(&self.device, &self.config);
+            self.depth_texture_view = Self::create_depth_texture(&self.device, &self.config)
         }
     }
     //frame
