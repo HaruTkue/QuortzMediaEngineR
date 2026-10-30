@@ -1,1 +1,0 @@
-std::option::Option<wgpu::BufferSlice<'_>>: std::convert::From<&mut webgpu::window::RenderEngine>

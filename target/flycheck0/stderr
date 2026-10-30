@@ -1,14 +1,88 @@
-warning: creates/renderer/Cargo.toml: unused manifest key: dependencies.bytemuck.feature
-warning: `rs_qme_renderer` (manifest) generated 1 warning
-   0.562903543s  INFO prepare_target{force=false package_id=rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer) target="rs_qme_renderer"}: cargo::core::compiler::fingerprint: stale: changed "/workspaces/QuortzMediaEngineR/creates/renderer/src/lib.rs"
-   0.562932467s  INFO prepare_target{force=false package_id=rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer) target="rs_qme_renderer"}: cargo::core::compiler::fingerprint:           (vs) "/workspaces/QuortzMediaEngineR/target/debug/.fingerprint/rs_qme_renderer-2f7185157c2ad474/dep-lib-rs_qme_renderer"
-   0.562938719s  INFO prepare_target{force=false package_id=rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer) target="rs_qme_renderer"}: cargo::core::compiler::fingerprint:                FileTime { seconds: 1793338889, nanos: 911773742 } < FileTime { seconds: 1793339021, nanos: 95768140 }
-   0.564544738s  INFO prepare_target{force=false package_id=rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer) target="rs_qme_renderer"}: cargo::core::compiler::fingerprint: fingerprint dirty for rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer)/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("rs_qme_renderer", ["lib"], "/workspaces/QuortzMediaEngineR/creates/renderer/src/lib.rs", Edition2024) }
-   0.564571879s  INFO prepare_target{force=false package_id=rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer) target="rs_qme_renderer"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleItem(ChangedFile { reference: "/workspaces/QuortzMediaEngineR/target/debug/.fingerprint/rs_qme_renderer-2f7185157c2ad474/dep-lib-rs_qme_renderer", reference_mtime: FileTime { seconds: 1793338889, nanos: 911773742 }, stale: "/workspaces/QuortzMediaEngineR/creates/renderer/src/lib.rs", stale_mtime: FileTime { seconds: 1793339021, nanos: 95768140 } }))
-   0.720121650s  INFO prepare_target{force=false package_id=rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer) target="rs_qme_renderer"}: cargo::core::compiler::fingerprint: stale: changed "/workspaces/QuortzMediaEngineR/creates/renderer/src/lib.rs"
-   0.720144132s  INFO prepare_target{force=false package_id=rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer) target="rs_qme_renderer"}: cargo::core::compiler::fingerprint:           (vs) "/workspaces/QuortzMediaEngineR/target/debug/.fingerprint/rs_qme_renderer-ab992536061cec21/dep-test-lib-rs_qme_renderer"
-   0.720150694s  INFO prepare_target{force=false package_id=rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer) target="rs_qme_renderer"}: cargo::core::compiler::fingerprint:                FileTime { seconds: 1793338889, nanos: 918773742 } < FileTime { seconds: 1793339021, nanos: 95768140 }
-   0.725565828s  INFO prepare_target{force=false package_id=rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer) target="rs_qme_renderer"}: cargo::core::compiler::fingerprint: fingerprint dirty for rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer)/Check { test: true }/TargetInner { name_inferred: true, ..: lib_target("rs_qme_renderer", ["lib"], "/workspaces/QuortzMediaEngineR/creates/renderer/src/lib.rs", Edition2024) }
-   0.725625269s  INFO prepare_target{force=false package_id=rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer) target="rs_qme_renderer"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleItem(ChangedFile { reference: "/workspaces/QuortzMediaEngineR/target/debug/.fingerprint/rs_qme_renderer-ab992536061cec21/dep-test-lib-rs_qme_renderer", reference_mtime: FileTime { seconds: 1793338889, nanos: 918773742 }, stale: "/workspaces/QuortzMediaEngineR/creates/renderer/src/lib.rs", stale_mtime: FileTime { seconds: 1793339021, nanos: 95768140 } }))
+   0.248377137s  INFO prepare_target{force=false package_id=rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer) target="rs_qme_renderer"}: cargo::core::compiler::fingerprint: fingerprint error for rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer)/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("rs_qme_renderer", ["cdylib", "rlib"], "/workspaces/QuortzMediaEngineR/creates/renderer/src/lib.rs", Edition2024) }
+   0.248410940s  INFO prepare_target{force=false package_id=rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer) target="rs_qme_renderer"}: cargo::core::compiler::fingerprint:     err: failed to read `/workspaces/QuortzMediaEngineR/target/debug/.fingerprint/rs_qme_renderer-efc866c1b81051e1/lib-rs_qme_renderer`
+
+Caused by:
+    No such file or directory (os error 2)
+
+Stack backtrace:
+   0: cargo_util::paths::read_bytes
+   1: cargo_util::paths::read
+   2: cargo::core::compiler::fingerprint::_compare_old_fingerprint
+   3: cargo::core::compiler::fingerprint::prepare_target
+   4: cargo::core::compiler::compile
+   5: <cargo::core::compiler::build_runner::BuildRunner>::compile
+   6: cargo::ops::cargo_compile::compile_with_exec
+   7: cargo::ops::cargo_compile::compile
+   8: cargo::commands::check::exec
+   9: <cargo::cli::Exec>::exec
+  10: cargo::main
+  11: std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()>
+  12: std::rt::lang_start::<()>::{closure#0}
+  13: <&dyn core::ops::function::Fn<(), Output = i32> + core::marker::Sync + core::panic::unwind_safe::RefUnwindSafe as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ops/function.rs:287:21
+  14: std::panicking::catch_unwind::do_call::<&dyn core::ops::function::Fn<(), Output = i32> + core::marker::Sync + core::panic::unwind_safe::RefUnwindSafe, i32>
+             at /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/panicking.rs:576:43
+  15: std::panicking::catch_unwind::<i32, &dyn core::ops::function::Fn<(), Output = i32> + core::marker::Sync + core::panic::unwind_safe::RefUnwindSafe>
+             at /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/panicking.rs:544:19
+  16: std::panic::catch_unwind::<&dyn core::ops::function::Fn<(), Output = i32> + core::marker::Sync + core::panic::unwind_safe::RefUnwindSafe, i32>
+             at /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/panic.rs:359:14
+  17: std::rt::lang_start_internal::{closure#0}
+             at /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/rt.rs:175:24
+  18: std::panicking::catch_unwind::do_call::<std::rt::lang_start_internal::{closure#0}, isize>
+             at /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/panicking.rs:576:43
+  19: std::panicking::catch_unwind::<isize, std::rt::lang_start_internal::{closure#0}>
+             at /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/panicking.rs:544:19
+  20: std::panic::catch_unwind::<std::rt::lang_start_internal::{closure#0}, isize>
+             at /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/panic.rs:359:14
+  21: std::rt::lang_start_internal
+             at /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/rt.rs:171:5
+  22: main
+  23: <unknown>
+  24: __libc_start_main
+  25: <unknown>
+   0.306280213s  INFO prepare_target{force=false package_id=rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer) target="rs_qme_renderer"}: cargo::core::compiler::fingerprint: fingerprint error for rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer)/Check { test: true }/TargetInner { name_inferred: true, ..: lib_target("rs_qme_renderer", ["cdylib", "rlib"], "/workspaces/QuortzMediaEngineR/creates/renderer/src/lib.rs", Edition2024) }
+   0.306372255s  INFO prepare_target{force=false package_id=rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer) target="rs_qme_renderer"}: cargo::core::compiler::fingerprint:     err: failed to read `/workspaces/QuortzMediaEngineR/target/debug/.fingerprint/rs_qme_renderer-1b9b4e26a8bd24b8/test-lib-rs_qme_renderer`
+
+Caused by:
+    No such file or directory (os error 2)
+
+Stack backtrace:
+   0: cargo_util::paths::read_bytes
+   1: cargo_util::paths::read
+   2: cargo::core::compiler::fingerprint::_compare_old_fingerprint
+   3: cargo::core::compiler::fingerprint::prepare_target
+   4: cargo::core::compiler::compile
+   5: <cargo::core::compiler::build_runner::BuildRunner>::compile
+   6: cargo::ops::cargo_compile::compile_with_exec
+   7: cargo::ops::cargo_compile::compile
+   8: cargo::commands::check::exec
+   9: <cargo::cli::Exec>::exec
+  10: cargo::main
+  11: std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()>
+  12: std::rt::lang_start::<()>::{closure#0}
+  13: <&dyn core::ops::function::Fn<(), Output = i32> + core::marker::Sync + core::panic::unwind_safe::RefUnwindSafe as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/core/src/ops/function.rs:287:21
+  14: std::panicking::catch_unwind::do_call::<&dyn core::ops::function::Fn<(), Output = i32> + core::marker::Sync + core::panic::unwind_safe::RefUnwindSafe, i32>
+             at /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/panicking.rs:576:43
+  15: std::panicking::catch_unwind::<i32, &dyn core::ops::function::Fn<(), Output = i32> + core::marker::Sync + core::panic::unwind_safe::RefUnwindSafe>
+             at /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/panicking.rs:544:19
+  16: std::panic::catch_unwind::<&dyn core::ops::function::Fn<(), Output = i32> + core::marker::Sync + core::panic::unwind_safe::RefUnwindSafe, i32>
+             at /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/panic.rs:359:14
+  17: std::rt::lang_start_internal::{closure#0}
+             at /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/rt.rs:175:24
+  18: std::panicking::catch_unwind::do_call::<std::rt::lang_start_internal::{closure#0}, isize>
+             at /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/panicking.rs:576:43
+  19: std::panicking::catch_unwind::<isize, std::rt::lang_start_internal::{closure#0}>
+             at /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/panicking.rs:544:19
+  20: std::panic::catch_unwind::<std::rt::lang_start_internal::{closure#0}, isize>
+             at /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/panic.rs:359:14
+  21: std::rt::lang_start_internal
+             at /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/rt.rs:171:5
+  22: main
+  23: <unknown>
+  24: __libc_start_main
+  25: <unknown>
     Checking rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.23s
+error: could not compile `rs_qme_renderer` (lib test) due to 8 previous errors; 10 warnings emitted
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `rs_qme_renderer` (lib) due to 8 previous errors; 10 warnings emitted

@@ -1,1 +1,0 @@
-for<'a, 'b> fn(&'a mut _, &'b tobj::LoadOptions, _) -> std::result::Result<(std::vec::Vec<tobj::Model>, std::result::Result<std::vec::Vec<tobj::Material>, tobj::LoadError>), tobj::LoadError> {tobj::load_obj_buf::<_, _>}

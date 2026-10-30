@@ -1,1 +1,0 @@
-for<'a, 'b, 'c, 'd> fn(&'a wgpu::Device, &'b wgpu::Queue, &'c [u8], &'d str) -> std::result::Result<webgpu::texture::Texture, image::ImageError> {webgpu::texture::Texture::from_bytes}

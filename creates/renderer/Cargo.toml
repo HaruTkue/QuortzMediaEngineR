@@ -3,17 +3,21 @@
 name = "rs_qme_renderer"
 version = "0.0.1-alpha"
 edition = "2024"
+[lib]
+crate-type = ["cdylib", "rlib"]
+
 [dependencies]
 wgpu = "30.0.0"
 winit = "0.30"
 log = "0.4"
 cfg-if = "1.0"
-bytemuck = { version = "1.14", feature = ["derive"] }
+bytemuck = { version = "1.14", features = ["derive"] }
 glam = "0.33.6"
 image = "0.25"
-tobj = { version = "4.0.5", features = ["tokio"] }
+tobj = { version = "4.0.5" }
 tokio = "1.53.1"
 [target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { version = "0.3", features = ["wasm_js"] }
 wasm-bindgen = "0.2"
 wasm-bindgen-futures = "0.4"
 web-sys = { version = "0.3", features = [
