@@ -1,3 +1,4 @@
+use std::path::PathBuf;
 use std::ptr::null;
 use std::sync::Arc;
 use wgpu::SurfaceTexture;
@@ -217,6 +218,8 @@ impl RenderEngine {
                 }
             }
         }
+        //paths
+        let AssetsPath = PathBuf::from("../../../../assets/engine_obj/");
         //WebGpu 初期化
         //createing instance wasm --> Wgpu or WebGL
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
@@ -398,7 +401,7 @@ impl RenderEngine {
 
         //load texture
         //よみこり処理は include_bytes!(pass)
-        let diffuse_bytes = include_bytes!("camera.rs");
+        let diffuse_bytes = include_bytes!("default_texture.png");
         let diffuse_texture = Texture::from_bytes(&device, &queue, diffuse_bytes, "test").unwrap();
         let diffuse_bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
             label: Some("Diffuse Bind Group"),
