@@ -1,5 +1,0 @@
-/workspaces/QuortzMediaEngineR/target/debug/deps/dpi-4e11455d86a5b67d.d: /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/dpi-0.1.2/src/lib.rs
-
-/workspaces/QuortzMediaEngineR/target/debug/deps/libdpi-4e11455d86a5b67d.rmeta: /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/dpi-0.1.2/src/lib.rs
-
-/usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/dpi-0.1.2/src/lib.rs:
