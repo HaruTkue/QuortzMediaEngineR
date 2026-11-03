@@ -201,9 +201,14 @@ pub struct RenderEngine {
 }
 
 impl RenderEngine {
-    pub async fn new(window: Window) -> Self {
-        let window = Arc::new(window);
-        let size = window.inner_size();
+    pub async fn new(window: Arc<Window>) -> Self {
+        //let window = Arc::new(window);
+        let mut size = window.inner_size();
+
+        if size.width==0 || size.height == 0{
+            size.width = 800;
+            size.height= 600;
+        }
         //wasm
         #[cfg(target_arch = "wasm32")]
         {
@@ -278,9 +283,6 @@ impl RenderEngine {
             alpha_mode: Default::default(),
         };
         surface.configure(&device, &config);
-
-        //pipeline
-        let render_pipeline = pipeline::create_render_pipeline(&device, config.format, &[]);
         let vertex_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("Vertex Buffer"),
             contents: bytemuck::cast_slice(VERTICES),
@@ -464,7 +466,7 @@ impl RenderEngine {
     }
     //frame
     pub fn update(&mut self) {
-        todo!()
+        
     }
     pub fn create_depth_texture(
         device: &wgpu::Device,
@@ -490,7 +492,21 @@ impl RenderEngine {
     }
 
     //LOADER 4
+    
     pub async fn add_model(&mut self, file_path: &str) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(target_arch = "wasm32")]
+        let model = {
+            let obj_bytes = include_bytes!("../../../../assets/engine_obj/sample_obj/obj/cube.obj");
+            Model::load_obj_from_bytes(
+                obj_bytes,
+                &self.device,
+                &self.queue,
+                &self.texture_bind_group_layout,
+                "cube"
+            ).await?
+        };
+
+        #[cfg(not(target_arch = "wasm32"))]
         let model = Model::load_obj(
             file_path,
             &self.device,
@@ -498,6 +514,7 @@ impl RenderEngine {
             &self.texture_bind_group_layout,
         )
         .await?;
+        
 
         self.models.push(model);
         Ok(())
@@ -566,6 +583,7 @@ impl RenderEngine {
             }
             render_pass.set_bind_group(0, &self.camera_bind_group, &[]);
             render_pass.set_bind_group(1, &self.light_bind_group, &[]);
+            render_pass.set_bind_group(2, &self.diffuse_bind_group, &[]);
             render_pass.set_vertex_buffer(0, self.vertex_buffer.slice(..));
 
             render_pass.set_index_buffer(self.index_buffer.slice(..), wgpu::IndexFormat::Uint16);

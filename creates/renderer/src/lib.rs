@@ -1,25 +1,27 @@
 pub mod webgpu;
 
-//ぶっちゃけあとで掃除する
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::prelude::*;
-#[cfg(target_arch = "wasm32")]
-use winit::event_loop;
 
 #[cfg(target_arch = "wasm32")]
 #[wasm_bindgen(start)]
 pub fn web_run() {
     std::panic::set_hook(Box::new(console_error_panic_hook::hook));
-    console_log::init_with_level(log::Level::Info).expect("Failed to initialize logging");
-    //wasm非同期タスク
-
+    let _ = console_log::init_with_level(log::Level::Info);
     wasm_bindgen_futures::spawn_local(async move {
-        let event_loop = winit::event_loop::EventLoop::new().unwrap();
-        #[allow(deprecated)]
-        let window = winit::window::WindowBuilder::new()
-            .with_title("Quarth_media_engine Alpha")
-            .build(&event_loop)
-            .unwrap();
+        let event_loop = match winit::event_loop::EventLoop::new(){
+            Ok(el) => el,
+            Err(e) => {
+                log::warn!("Event loop already running {:?}",e);
+                return;
+            }
+        };
+
+        // 💡 winit 0.30 方式のウィンドウ作成
+        let window_attributes = winit::window::Window::default_attributes()
+            .with_title("Quarth_media_engine Alpha");
+        let window = std::sync::Arc::new(event_loop.create_window(window_attributes).unwrap());
+
         use winit::platform::web::WindowExtWebSys;
         if let Some(canvas) = window.canvas() {
             if let Some(web_window) = web_sys::window() {
@@ -30,29 +32,32 @@ pub fn web_run() {
                 }
             }
         }
+
         let mut engine = webgpu::window::RenderEngine::new(window).await;
-        //event loop
+
+        // 💡 match のネスト構造を正確に調整
         let _ = event_loop.run(move |event, window_target| match event {
+            // 外側: winit::event::Event の判定
             winit::event::Event::WindowEvent { event, .. } => match event {
+                // 内側: winit::event::WindowEvent の判定
                 winit::event::WindowEvent::Resized(new_size) => {
                     engine.w_resize(new_size);
                 }
                 winit::event::WindowEvent::RedrawRequested => {
                     engine.update();
-                    match engine.render() {
-                        Ok(_) => {}
-                        Err(e) => log::error!("Render error {:?}", e),
+                    if let Err(e) = engine.render() {
+                        log::error!("Render error: {:?}", e);
                     }
                 }
                 winit::event::WindowEvent::CloseRequested => {
                     window_target.exit();
                 }
                 _ => {}
-                winit::event::Event::AboutToWait => {
-                    //再描画
-                }
-                _ => {}
             },
+            winit::event::Event::AboutToWait => {
+                // 再描画の要求などが必要な場合はここに記述
+            }
+            _ => {}
         });
     });
 }
