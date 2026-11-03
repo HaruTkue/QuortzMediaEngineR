@@ -34,7 +34,14 @@ pub fn web_run() {
         }
 
         let mut engine = webgpu::window::RenderEngine::new(window).await;
-
+        #[cfg(target_arch = "wasm32")]
+        {
+            if let Some(web_window) = web_sys::window() {
+            let width = web_window.inner_width().unwrap().as_f64().unwrap() as u32;
+            let height = web_window.inner_height().unwrap().as_f64().unwrap() as u32;
+            engine.w_resize(winit::dpi::PhysicalSize::new(width, height));
+        }
+    }
         // 💡 match のネスト構造を正確に調整
         let _ = event_loop.run(move |event, window_target| match event {
             // 外側: winit::event::Event の判定
