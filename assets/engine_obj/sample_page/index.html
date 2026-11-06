@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quarth Media Engine Alpha</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="canvas-container">
+        <!-- winit が自動的に canvas を追記、または JavaScript から生成して挿入 -->
+    </div>
+
+    <script type="module">
+        // wasm-pack build の出力先 pkg ディレクトリへのパスを指定
+        import init, { web_run } from '../../../creates/renderer/pkg/rs_qme_renderer.js';
+
+        async function start() {
+            try {
+                // WASMモジュールの初期化
+                await init();
+                // lib.rs で定義したエントリーポイント関数を実行
+                web_run();
+            } catch (err) {
+                console.error("WASM Initialization Failed:", err);
+            }
+        }
+
+        start();
+    </script>
+</body>
+
+</html>
