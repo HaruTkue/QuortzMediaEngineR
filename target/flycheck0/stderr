@@ -1,5 +1,5 @@
-   0.248377137s  INFO prepare_target{force=false package_id=rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer) target="rs_qme_renderer"}: cargo::core::compiler::fingerprint: fingerprint error for rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer)/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("rs_qme_renderer", ["cdylib", "rlib"], "/workspaces/QuortzMediaEngineR/creates/renderer/src/lib.rs", Edition2024) }
-   0.248410940s  INFO prepare_target{force=false package_id=rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer) target="rs_qme_renderer"}: cargo::core::compiler::fingerprint:     err: failed to read `/workspaces/QuortzMediaEngineR/target/debug/.fingerprint/rs_qme_renderer-efc866c1b81051e1/lib-rs_qme_renderer`
+   0.696061860s  INFO prepare_target{force=false package_id=rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer) target="rs_qme_renderer"}: cargo::core::compiler::fingerprint: fingerprint error for rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer)/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("rs_qme_renderer", ["cdylib", "rlib"], "/workspaces/QuortzMediaEngineR/creates/renderer/src/lib.rs", Edition2024) }
+   0.696102275s  INFO prepare_target{force=false package_id=rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer) target="rs_qme_renderer"}: cargo::core::compiler::fingerprint:     err: failed to read `/workspaces/QuortzMediaEngineR/target/debug/.fingerprint/rs_qme_renderer-efc866c1b81051e1/lib-rs_qme_renderer`
 
 Caused by:
     No such file or directory (os error 2)
@@ -40,8 +40,8 @@ Stack backtrace:
   23: <unknown>
   24: __libc_start_main
   25: <unknown>
-   0.306280213s  INFO prepare_target{force=false package_id=rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer) target="rs_qme_renderer"}: cargo::core::compiler::fingerprint: fingerprint error for rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer)/Check { test: true }/TargetInner { name_inferred: true, ..: lib_target("rs_qme_renderer", ["cdylib", "rlib"], "/workspaces/QuortzMediaEngineR/creates/renderer/src/lib.rs", Edition2024) }
-   0.306372255s  INFO prepare_target{force=false package_id=rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer) target="rs_qme_renderer"}: cargo::core::compiler::fingerprint:     err: failed to read `/workspaces/QuortzMediaEngineR/target/debug/.fingerprint/rs_qme_renderer-1b9b4e26a8bd24b8/test-lib-rs_qme_renderer`
+   1.114437877s  INFO prepare_target{force=false package_id=rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer) target="rs_qme_renderer"}: cargo::core::compiler::fingerprint: fingerprint error for rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer)/Check { test: true }/TargetInner { name_inferred: true, ..: lib_target("rs_qme_renderer", ["cdylib", "rlib"], "/workspaces/QuortzMediaEngineR/creates/renderer/src/lib.rs", Edition2024) }
+   1.114513047s  INFO prepare_target{force=false package_id=rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer) target="rs_qme_renderer"}: cargo::core::compiler::fingerprint:     err: failed to read `/workspaces/QuortzMediaEngineR/target/debug/.fingerprint/rs_qme_renderer-1b9b4e26a8bd24b8/test-lib-rs_qme_renderer`
 
 Caused by:
     No such file or directory (os error 2)
@@ -83,6 +83,6 @@ Stack backtrace:
   24: __libc_start_main
   25: <unknown>
     Checking rs_qme_renderer v0.0.1-alpha (/workspaces/QuortzMediaEngineR/creates/renderer)
-error: could not compile `rs_qme_renderer` (lib test) due to 8 previous errors; 10 warnings emitted
+error: could not compile `rs_qme_renderer` (lib test) due to 6 previous errors; 15 warnings emitted
 warning: build failed, waiting for other jobs to finish...
-error: could not compile `rs_qme_renderer` (lib) due to 8 previous errors; 10 warnings emitted
+error: could not compile `rs_qme_renderer` (lib) due to 6 previous errors; 15 warnings emitted
