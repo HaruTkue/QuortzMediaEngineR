@@ -1,4 +1,4 @@
 [workspace]
-resolver = "2"
+members = ["creates/renderer", "creates/editor"]
 
-members = ["creates/renderer"]
+resolver = "2"
